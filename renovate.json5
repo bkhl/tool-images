@@ -5,11 +5,13 @@
     'docker:pinDigests',
   ],
 
-  dependencyDashboard: false,
-
-  'github-actions': {
-    enabled: false,
+  dependencyDashboard: {
+    enabled: true,
+    autoclose: true,
+    osvVulnerabilitySummary: 'unresolved',
   },
+
+  abandonmentThreshold: '2 years',
 
   // There are no PR checks, so automerge would otherwise never happen.
   ignoreTests: true,
@@ -28,9 +30,29 @@
         'minor',
         'patch',
         'digest',
+        'pinDigest',
         'lockFileMaintenance',
       ],
       automerge: true,
+    },
+    {
+      // The branch here needs to match the Alpine version of the base images.
+      matchDatasources: [
+        'apk',
+      ],
+      registryUrls: [
+        'https://dl-cdn.alpinelinux.org/alpine?branch=v3.24&components=main,community&arch=x86_64',
+      ],
+    },
+    {
+      // A new Alpine minor version also requires a change of the branch in the rule above.
+      matchDepNames: [
+        'docker.io/library/alpine',
+      ],
+      matchUpdateTypes: [
+        'minor',
+      ],
+      automerge: false,
     },
   ],
 }

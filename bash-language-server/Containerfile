@@ -1,6 +1,6 @@
-FROM docker.io/library/node:22-alpine
+FROM docker.io/library/node:22-alpine3.24
 
-RUN apk add --no-cache shellcheck shfmt
+RUN apk add --no-cache shellcheck=~0.11.0 shfmt=~3.13.1
 
 COPY package.json package-lock.json /opt/bash-language-server/
 
