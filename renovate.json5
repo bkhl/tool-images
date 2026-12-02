@@ -3,6 +3,7 @@
     'config:recommended',
     'customManagers:dockerfileVersions',
     'docker:pinDigests',
+    'schedule:weekends',
   ],
 
   dependencyDashboard: {
@@ -16,11 +17,15 @@
   // There are no PR checks, so automerge would otherwise never happen.
   ignoreTests: true,
 
+  // Do not create a branch before minimumReleaseAge has passed.
+  internalChecksFilter: 'strict',
+
   // Renovate only runs at 22:23 UTC, which is outside the default window of before 4am on Monday.
+  // Saturday is also in the weekend schedule of the other updates.
   lockFileMaintenance: {
     enabled: true,
     schedule: [
-      'on monday',
+      'on saturday',
     ],
   },
 
@@ -53,6 +58,14 @@
         'minor',
       ],
       automerge: false,
+    },
+    {
+      matchUpdateTypes: [
+        'major',
+        'minor',
+        'patch',
+      ],
+      minimumReleaseAge: '7 days',
     },
   ],
 }
