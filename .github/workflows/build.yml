@@ -28,6 +28,7 @@ jobs:
           - dockerfile-language-server
           - gh-actions-language-server
           - json-lsp
+          - lemminx
           - lua-language-server
           - prettier
           - tombi

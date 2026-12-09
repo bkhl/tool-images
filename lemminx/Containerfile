@@ -1,0 +1,26 @@
+FROM docker.io/library/debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS download
+
+# renovate: datasource=github-releases depName=redhat-developer/vscode-xml
+ARG LEMMINX_VERSION=0.30.0
+
+ADD https://github.com/redhat-developer/vscode-xml/releases/download/${LEMMINX_VERSION}/lemminx-linux-x86_64.zip /download/
+ADD https://github.com/redhat-developer/vscode-xml/releases/download/${LEMMINX_VERSION}/lemminx-linux-x86_64.sha256 /download/
+
+RUN --mount=type=tmpfs,target=/build <<HERE
+set -xeuo pipefail
+
+apt-get update
+apt-get install -y --no-install-recommends unzip
+rm -rf /var/lib/apt/lists/*
+
+cd /build
+unzip -q /download/lemminx-linux-x86_64.zip
+sha256sum -c /download/lemminx-linux-x86_64.sha256
+install -m 0755 lemminx-linux-x86_64 /usr/local/bin/lemminx
+HERE
+
+FROM docker.io/library/debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+
+COPY --from=download /usr/local/bin/lemminx /usr/local/bin/lemminx
+
+ENTRYPOINT ["/usr/local/bin/lemminx"]
