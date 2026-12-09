@@ -31,6 +31,7 @@ jobs:
           - lua-language-server
           - prettier
           - superhtml
+          - tinymist
           - tombi
           - vscode-langservers-extracted
           - yaml-language-server

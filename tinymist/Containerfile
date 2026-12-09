@@ -1,0 +1,27 @@
+FROM docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS download
+
+# renovate: datasource=github-releases depName=Myriad-Dreamin/tinymist
+ARG TINYMIST_VERSION=v0.15.14
+
+ADD https://github.com/Myriad-Dreamin/tinymist/releases/download/${TINYMIST_VERSION}/tinymist-x86_64-unknown-linux-musl.tar.gz /download/
+ADD https://github.com/Myriad-Dreamin/tinymist/releases/download/${TINYMIST_VERSION}/tinymist-x86_64-unknown-linux-musl.tar.gz.sha256 /download/
+
+RUN --mount=type=tmpfs,target=/build <<HERE
+set -xeuo pipefail
+
+cd /download
+grep -F tinymist-x86_64-unknown-linux-musl.tar.gz tinymist-x86_64-unknown-linux-musl.tar.gz.sha256 | sha256sum -c -
+
+cd /build
+tar -xzf /download/tinymist-x86_64-unknown-linux-musl.tar.gz
+install -m 0755 tinymist-x86_64-unknown-linux-musl/tinymist /usr/local/bin/tinymist
+HERE
+
+# Using Alpine instead of scratch as tinymist needs CA certificates to download
+# Typst packages.
+FROM docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+
+COPY --from=download /usr/local/bin/tinymist /usr/local/bin/tinymist
+
+ENTRYPOINT ["/usr/local/bin/tinymist"]
+CMD ["lsp"]
