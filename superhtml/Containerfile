@@ -1,0 +1,21 @@
+FROM docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS download
+
+# renovate: datasource=github-releases depName=kristoff-it/superhtml
+ARG SUPERHTML_VERSION=v0.7.1
+
+ADD https://github.com/kristoff-it/superhtml/releases/download/${SUPERHTML_VERSION}/x86_64-linux-musl.tar.xz /download/
+
+RUN --mount=type=tmpfs,target=/build <<HERE
+set -xeuo pipefail
+
+cd /build
+tar -xJf /download/x86_64-linux-musl.tar.xz
+install -m 0755 superhtml /usr/local/bin/superhtml
+HERE
+
+FROM scratch
+
+COPY --from=download /usr/local/bin/superhtml /superhtml
+
+ENTRYPOINT ["/superhtml"]
+CMD ["lsp"]
