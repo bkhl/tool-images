@@ -1,4 +1,4 @@
-FROM docker.io/library/debian:13-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747 AS download
+FROM docker.io/library/debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS download
 
 # renovate: datasource=github-releases depName=redhat-developer/vscode-xml
 ARG LEMMINX_VERSION=0.31.0
@@ -19,7 +19,7 @@ sha256sum -c /download/lemminx-linux-x86_64.sha256
 install -m 0755 lemminx-linux-x86_64 /usr/local/bin/lemminx
 HERE
 
-FROM docker.io/library/debian:13-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747
+FROM docker.io/library/debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
 COPY --from=download /usr/local/bin/lemminx /usr/local/bin/lemminx
 
